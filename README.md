@@ -30,6 +30,9 @@ confirmation.
   name is whatever you set in the app.
 - **Say nothing more:** "Run a tool with MCP to Intent". Siri asks "Which tool?" and you say its name.
 - **Tools that need text** (add to a list, search): Siri asks "What should I pass?" and you speak the items.
+- **Tools that need where you are** ("check trains home", "what's near me"): open the tool in the app and switch on
+  *Use my current location*. It sends your position as the tool's lat and lon each time; iOS asks permission the first
+  time. Run from Siri with the phone locked the position may not arrive, and the tool then says so.
 - The app also answers to **World Assistant** and **My Assistant** ("Run a tool with World Assistant").
 - If Siri ignores all of it, open the **Shortcuts** app → **App Shortcuts** and tap *Run a tool* once (it must run
   there first); check **Settings → Siri → Apps → MCP to Intent** has *Use with Ask Siri* on; and make sure at least one

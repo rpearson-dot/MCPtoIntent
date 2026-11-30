@@ -99,6 +99,7 @@ final class AppModel: ObservableObject {
         // The set of Siri-shared tools changed, so refresh the App Shortcut's suggested entities.
         MCPShortcuts.updateAppShortcutParameters()
     }
+    func setUseLocation(_ on: Bool, tool: ToolInfo) { mutate(tool) { $0.useLocation = on } }
     func setFriendlyName(_ name: String, tool: ToolInfo) { mutate(tool) { $0.friendlyName = name } }
     func setPinned(_ value: String, param: String, tool: ToolInfo) {
         mutate(tool) { $0.pinnedArgs[param] = value.isEmpty ? nil : value }

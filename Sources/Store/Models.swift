@@ -42,6 +42,19 @@ struct ToolSetting: Codable, Equatable, Sendable {
     var enabled: Bool = false
     var friendlyName: String = ""
     var pinnedArgs: [String: String] = [:]
+    /// Send where the phone is now as the tool's `lat` and `lon` (only for tools that take both).
+    var useLocation: Bool = false
+
+    init() {}
+
+    // Settings saved by an earlier version have no `useLocation`; they must still load.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+        friendlyName = try c.decodeIfPresent(String.self, forKey: .friendlyName) ?? ""
+        pinnedArgs = try c.decodeIfPresent([String: String].self, forKey: .pinnedArgs) ?? [:]
+        useLocation = try c.decodeIfPresent(Bool.self, forKey: .useLocation) ?? false
+    }
 }
 
 /// A tool ready to show and run: the MCP tool merged with any manifest enrichment and the person's settings. This is
@@ -58,6 +71,12 @@ struct ToolInfo: Identifiable, Equatable, Sendable {
     var setting: ToolSetting
 
     var id: String { "\(serverID.uuidString)/\(name)" }
+
+    /// Whether the tool takes a point (`lat` and `lon`), so "use my location" can be offered for it.
+    var acceptsLocation: Bool {
+        let names = Set(parameters.map(\.name))
+        return names.contains("lat") && names.contains("lon")
+    }
 
     /// The free-text parameter a single spoken phrase maps to: the first required string parameter that isn't pinned,
     /// else the first string parameter. nil when the tool takes no text.
