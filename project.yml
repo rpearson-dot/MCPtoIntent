@@ -30,6 +30,16 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+    # Other names Siri accepts for the app in a phrase: "MCP to Intent" is hard to say and to hear. A phrase such as
+    # "Run a tool with World Assistant" now works too.
+    info:
+      path: Info.plist
+      properties:
+        INAlternativeAppNames:
+          - INAlternativeAppName: World Assistant
+          - INAlternativeAppName: My Assistant
+          - INAlternativeAppName: MCP to Intent
+            INAlternativeAppNamePronunciationHint: M C P to Intent
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mcptointent.app

@@ -12,6 +12,10 @@ struct MCPShortcuts: AppShortcutsProvider {
                 "Run \(\.$tool) with \(.applicationName)",
                 "Ask \(.applicationName) to run \(\.$tool)",
                 "\(\.$tool) on \(.applicationName)",
+                // Without a tool name: Siri asks "Which tool?" and offers the enabled ones. This works even when the
+                // name of a tool is hard for Siri to recognise inside a longer phrase.
+                "Run a tool with \(.applicationName)",
+                "Use \(.applicationName)",
             ],
             shortTitle: "Run a tool",
             systemImageName: "bolt.horizontal.circle"
