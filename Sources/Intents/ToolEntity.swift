@@ -28,9 +28,19 @@ struct ToolEntity: AppEntity {
     }
 }
 
-struct ToolEntityQuery: EntityQuery {
+struct ToolEntityQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [ToolEntity] {
         identifiers.compactMap { DataStore.shared.tool(id: $0).map(ToolEntity.init) }
+    }
+
+    /// When Siri asks "Which tool?" and the person answers aloud, match what was said against the enabled tools'
+    /// friendly names and tool names, so a loosely spoken name still finds it.
+    func entities(matching string: String) async throws -> [ToolEntity] {
+        let q = string.lowercased().trimmingCharacters(in: .whitespaces)
+        return DataStore.shared.enabledTools()
+            .filter { q.isEmpty || $0.title.lowercased().contains(q) || $0.name.lowercased().contains(q)
+                || q.contains($0.title.lowercased()) }
+            .map(ToolEntity.init)
     }
 
     /// What Siri and the Shortcuts app offer: every enabled tool.

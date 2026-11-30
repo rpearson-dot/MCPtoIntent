@@ -24,6 +24,17 @@ confirmation.
   enabled tools) plus the spoken input, which is mapped to the tool's main text parameter (a list like "bread, milk and
   eggs" is split into items). Tools the manifest marks as not Siri-safe ask for confirmation first.
 
+## Using it with Siri
+
+- **Say the tool:** "Run *shopping list* with MCP to Intent", or "*Next trains* on MCP to Intent". The tool's friendly
+  name is whatever you set in the app.
+- **Say nothing more:** "Run a tool with MCP to Intent". Siri asks "Which tool?" and you say its name.
+- **Tools that need text** (add to a list, search): Siri asks "What should I pass?" and you speak the items.
+- The app also answers to **World Assistant** and **My Assistant** ("Run a tool with World Assistant").
+- If Siri ignores all of it, open the **Shortcuts** app → **App Shortcuts** and tap *Run a tool* once (it must run
+  there first); check **Settings → Siri → Apps → MCP to Intent** has *Use with Ask Siri* on; and make sure at least one
+  tool is switched on in the app, since an empty list gives Siri nothing to match.
+
 ## Build it (needs a Mac with Xcode)
 
 There's no committed Xcode project — it's generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen):

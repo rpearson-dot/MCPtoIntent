@@ -9,10 +9,11 @@ struct RunToolIntent: AppIntent {
     static var description = IntentDescription("Ask one of your MCP servers' tools and hear the answer.")
     static var openAppWhenRun = false
 
-    @Parameter(title: "Tool")
+    @Parameter(title: "Tool", requestValueDialog: "Which tool?")
     var tool: ToolEntity
 
-    @Parameter(title: "Input", description: "What to pass — e.g. the place, or the items to add.")
+    @Parameter(title: "Input", description: "What to pass — e.g. the place, or the items to add.",
+               requestValueDialog: "What should I pass?")
     var input: String?
 
     static var parameterSummary: some ParameterSummary {
@@ -31,12 +32,25 @@ struct RunToolIntent: AppIntent {
             try await requestConfirmation(result: .result(dialog: "\(info.title) will change something. Go ahead?"))
         }
 
+        // A tool that needs some text ("add to the shopping list" needs the items) can't be given it in the trigger
+        // phrase, so ask for it now: Siri speaks the question and listens, then runs this again with the answer.
+        if Self.needsInput(info, input: input) {
+            throw $input.needsValueError("What should I pass to \(info.title)?")
+        }
+
         let args = Self.buildArguments(for: info, input: input)
         let token = try await AuthManager.shared.accessToken(for: server)
         let client = try MCPClient(serverURL: server.mcpURL, token: token)
         let result = try await client.callTool(info.name, arguments: args)
         let spoken = result.text.isEmpty ? "Done." : result.text
         return .result(dialog: IntentDialog(stringLiteral: spoken))
+    }
+
+    /// True when the tool has a required text parameter that nothing pinned and nothing spoken has filled.
+    static func needsInput(_ info: ToolInfo, input: String?) -> Bool {
+        guard let param = info.primaryTextParameter,
+              info.parameters.first(where: { $0.name == param })?.optional == false else { return false }
+        return (input ?? "").trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// Pinned parameters as fixed values, plus the spoken `input` mapped to the tool's main text parameter (split into
