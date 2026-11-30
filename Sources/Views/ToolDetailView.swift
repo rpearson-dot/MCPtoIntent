@@ -42,6 +42,16 @@ struct ToolDetailView: View {
                 }
             }
 
+            if current.acceptsLocation {
+                Section("Location") {
+                    Toggle("Use my current location", isOn: Binding(
+                        get: { current.setting.useLocation },
+                        set: { model.setUseLocation($0, tool: current) }))
+                    Text("Sends where you are as the tool's lat and lon each time it runs, instead of the saved home — for “trains home” or “what's near me”. The first time, iOS asks for permission. Run from Siri with the phone locked, the position may not arrive; the tool then says it doesn't know where you are.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             if !current.parameters.isEmpty {
                 Section("Parameters") {
                     ForEach(current.parameters, id: \.name) { p in
@@ -92,7 +102,8 @@ struct ToolDetailView: View {
             return
         }
         do {
-            let args = RunToolIntent.buildArguments(for: current, input: testInput)
+            var args = RunToolIntent.buildArguments(for: current, input: testInput)
+            await RunToolIntent.addLocation(to: &args, for: current)
             let token = try await AuthManager.shared.accessToken(for: server)
             let client = try MCPClient(serverURL: server.mcpURL, token: token)
             testOut = try await client.callTool(current.name, arguments: args).text

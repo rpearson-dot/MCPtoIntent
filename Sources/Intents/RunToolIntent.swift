@@ -38,12 +38,24 @@ struct RunToolIntent: AppIntent {
             throw $input.needsValueError("What should I pass to \(info.title)?")
         }
 
-        let args = Self.buildArguments(for: info, input: input)
+        var args = Self.buildArguments(for: info, input: input)
+        await Self.addLocation(to: &args, for: info)
         let token = try await AuthManager.shared.accessToken(for: server)
         let client = try MCPClient(serverURL: server.mcpURL, token: token)
         let result = try await client.callTool(info.name, arguments: args)
         let spoken = result.text.isEmpty ? "Done." : result.text
         return .result(dialog: IntentDialog(stringLiteral: spoken))
+    }
+
+    /// For a tool set to "use my location" that was not given a point (pinned or typed): the phone's position as `lat`
+    /// and `lon`. Nothing is added when the position cannot be had; the tool then says it does not know where you are.
+    @MainActor
+    static func addLocation(to args: inout [String: JSONValue], for info: ToolInfo) async {
+        guard info.setting.useLocation, info.acceptsLocation, args["lat"] == nil, args["lon"] == nil,
+              args["postcode"] == nil, args["place"] == nil,
+              let here = await OneShotLocation.current() else { return }
+        args["lat"] = .number(here.latitude)
+        args["lon"] = .number(here.longitude)
     }
 
     /// True when the tool has a required text parameter that nothing pinned and nothing spoken has filled.
